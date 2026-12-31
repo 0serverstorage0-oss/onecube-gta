@@ -1,0 +1,45 @@
+/* ONECUBE — base y pantalla de carga */
+:root {
+  --helio: #47f5fd;
+  --helio-hot: #c9ffff;
+  --ember: #ff2caa;
+  --cyan: #55e6ff;
+  --ink: #07080c;
+  --glass: rgba(6, 12, 30, 0.77);
+  --glass-2: rgba(15, 19, 43, 0.86);
+  --line: rgba(123, 208, 248, 0.22);
+  --txt: #eef1f6;
+  --dim: #9aa3b2;
+  --font: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: var(--txt); font-family: var(--font); }
+body { user-select: none; -webkit-user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; background: #000; }
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+#loading {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(120% 90% at 50% 108%, #551343 0%, #201440 34%, #091126 62%, #040716 100%);
+  transition: opacity 0.9s ease, visibility 0.9s;
+}
+#loading.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.ld-sky { position: absolute; inset: 0; opacity: 0.55;
+  background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 28% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 12%, #ffe9c0 50%, transparent 51%), radial-gradient(1px 1px at 63% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 77% 16%, #cfe6ff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 38%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 52%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 93% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 36% 26%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 55% 46%, #ffd9a8 50%, transparent 51%);
+}
+.ld-center { position: relative; display: flex; flex-direction: column; align-items: center; width: min(560px, 84vw); }
+.ld-logo { width: 190px; height: auto; filter: drop-shadow(0 0 28px rgba(247, 40, 165, 0.42)); }
+.ld-logo use { pointer-events: none; }
+.ld-title { text-align: center; margin: 22px 0 0; font-size: clamp(34px, 6vw, 62px); font-weight: 300; letter-spacing: 0.34em; margin-right: -0.34em; font-stretch: 85%; color: #f4faff; }
+.ld-title b { font-weight: 700; color: var(--helio); text-shadow: 0 0 26px rgba(50, 234, 248, 0.45); }
+.ld-sub { margin: 8px 0 34px; font-size: 13px; letter-spacing: 0.5em; margin-right: -0.5em; text-transform: uppercase; color: var(--dim); }
+.ld-bar { width: 100%; height: 3px; background: rgba(255, 255, 255, 0.1); border-radius: 2px; overflow: hidden; }
+#ld-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ember), var(--helio), var(--helio-hot)); box-shadow: 0 0 14px var(--helio); transition: width 0.25s ease; }
+#ld-status { margin: 14px 0 0; font-size: 13px; letter-spacing: 0.12em; color: #c7cedb; min-height: 1.4em; text-align: center; }
+#ld-status.ld-error { color: #ff8f7a; letter-spacing: 0.02em; user-select: text; -webkit-user-select: text; }
+.ld-tip { position: absolute; bottom: 5vh; left: 0; right: 0; text-align: center; margin: 0; padding: 0 24px; font-size: 13px; color: var(--dim); letter-spacing: 0.06em; }
+@media (prefers-reduced-motion: reduce) { #loading { transition: none; } }
