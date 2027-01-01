@@ -197,4 +197,117 @@ select.sl option { background: #12151d; color: #fff; }
 .shutter { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; }
 .shutter.go { animation: shut 0.4s ease; }
 @keyframes shut { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* ---- interfaz táctil (celular y tablet): visible solo con body.is-touch ---- */
+.touch-ui, .t-photo-ui, .t-map-btn { display: none; }
+body.is-touch .touch-ui { position: fixed; inset: 0; pointer-events: none; z-index: 8; display: block; }
+body.is-touch #hud.off .touch-ui { display: none; }
+body.is-touch .h-map, body.is-touch .h-env, body.is-touch .h-prompt { pointer-events: auto; cursor: pointer; }
+body.is-touch .h-k { display: none; }
+body.is-touch .h-veh .headlights, body.is-touch .h-veh .flight div { display: none; }
+
+.t-btn { font: inherit; color: #eef4ff; background: rgba(7, 13, 32, 0.62); border: 1.5px solid rgba(123, 218, 255, 0.34);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  text-align: center; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; user-select: none; -webkit-user-select: none;
+  touch-action: none; pointer-events: auto; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); transition: transform 0.08s, background 0.08s, border-color 0.08s; }
+.t-btn.act, .t-btn:active { transform: scale(0.93); background: rgba(71, 245, 253, 0.28); border-color: var(--helio); color: #fff; }
+.t-btn.pri { background: rgba(71, 245, 253, 0.24); border-color: rgba(71, 245, 253, 0.72); color: #eaffff; }
+.t-btn.pri.act { background: rgba(71, 245, 253, 0.5); }
+
+.t-top { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; z-index: 9; }
+.t-mini { border-radius: 999px; height: 34px; padding: 0 11px; font-size: 11px; }
+
+.t-left { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); pointer-events: none; }
+.t-stick { position: relative; width: 126px; height: 126px; border-radius: 50%; background: rgba(7, 13, 32, 0.42);
+  border: 1.5px solid rgba(123, 218, 255, 0.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  pointer-events: auto; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.t-stick.act { border-color: var(--helio); background: rgba(7, 16, 38, 0.58); }
+.t-ring { position: absolute; inset: 16px; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.16); pointer-events: none; }
+.t-knob { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a6fbff, #27c8db 68%, #10607c);
+  border: 2px solid rgba(255, 255, 255, 0.72); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55); pointer-events: none; }
+
+.t-steer-pad { display: none; gap: 12px; align-items: flex-end; pointer-events: none; }
+.t-steer { width: 70px; height: 70px; border-radius: 18px; font-size: 24px; }
+body.is-car .t-stick { display: none; }
+body.is-car .t-steer-pad { display: flex; }
+
+.t-right { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.t-ctx { display: flex; gap: 8px; justify-content: flex-end; }
+.t-pill { border-radius: 999px; height: 38px; padding: 0 14px; font-size: 11px; }
+.t-use { display: none; border-color: rgba(255, 194, 58, 0.8); background: rgba(255, 174, 40, 0.24); color: #fff5d8; }
+.t-use.show { display: inline-flex; }
+.t-enter { opacity: 0.55; }
+.t-enter.near, body.is-car .t-enter { opacity: 1; border-color: var(--helio); background: rgba(71, 245, 253, 0.24); }
+
+.t-foot-pad { display: grid; grid-template-columns: repeat(3, auto); gap: 10px; align-items: end; }
+.t-act { width: 64px; height: 64px; font-size: 11px; line-height: 1.15; }
+.t-jump, .t-gas { width: 76px; height: 76px; font-size: 12px; }
+.t-car-pad { display: none; flex-direction: column; align-items: flex-end; gap: 8px; }
+body.is-car .t-foot-pad { display: none; }
+body.is-car .t-car-pad { display: flex; }
+.t-pedals { display: grid; grid-template-columns: repeat(2, auto); gap: 8px; justify-items: end; align-items: end; }
+.t-hb, .t-turbo { width: 58px; height: 42px; border-radius: 14px; font-size: 9.5px; }
+.t-brake { width: 64px; height: 64px; font-size: 11px; }
+.t-car-util { display: flex; gap: 8px; align-items: flex-end; }
+.t-aero-row { display: none; gap: 8px; align-items: flex-end; }
+body.is-aero .t-aero-row { display: flex; }
+.t-sm { border-radius: 12px; height: 34px; padding: 0 11px; font-size: 10.5px; }
+.t-turbo { border-color: rgba(255, 44, 170, 0.72); background: rgba(255, 44, 170, 0.2); }
+.t-brake { border-color: rgba(255, 98, 82, 0.65); }
+
+/* En modo táctil reubicamos el minimapa y barras arriba a la izquierda para despejar los pulgares */
+body.is-touch .h-bl { top: max(12px, env(safe-area-inset-top)); bottom: auto; left: max(12px, env(safe-area-inset-left)); align-items: flex-start; gap: 10px; }
+body.is-touch .h-map { width: clamp(66px, 14vmin, 108px); height: clamp(66px, 14vmin, 108px); }
+body.is-touch .h-side { min-width: clamp(110px, 22vw, 170px); padding-bottom: 0; gap: 5px; }
+body.is-touch .h-loc .st { font-size: 0.95em; }
+body.is-touch .h-tl { top: calc(max(12px, env(safe-area-inset-top)) + clamp(74px, 15vmin, 118px)); left: max(12px, env(safe-area-inset-left)); max-width: 44vw; }
+body.is-touch .h-tr { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
+body.is-touch .h-money { font-size: 1.75em; }
+body.is-touch .h-br { right: max(14px, env(safe-area-inset-right)); bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 96px); }
+body.is-touch .h-veh .sp { font-size: 2.8em; }
+body.is-touch .h-cb { bottom: 162px; width: min(74vw, 460px); }
+body.is-touch .h-toast { white-space: normal; text-align: center; }
+
+body.is-touch .t-map-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; font-size: 12px;
+  color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.3); cursor: pointer; }
+body.is-touch .t-map-btn.pri { background: var(--helio); border-color: var(--helio); color: #071324; }
+body.is-touch .m-photo .bar { display: none; }
+body.is-touch .t-photo-ui { display: flex; position: fixed; inset: auto 16px max(16px, env(safe-area-inset-bottom)) 16px; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.t-photo-pad { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.t-photo-mid { display: flex; gap: 6px; }
+.t-photo-pad .t-btn { width: 46px; height: 46px; border-radius: 12px; font-size: 16px; }
+.t-photo-acts { display: flex; gap: 8px; }
+.t-photo-acts .t-btn { border-radius: 999px; height: 42px; padding: 0 16px; font-size: 12px; }
+
+@media (max-width: 760px) {
+  .m-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: min(90vh, 660px); }
+  .m-nav { flex-direction: row; overflow-x: auto; padding: 0.7em; border-right: 0; border-bottom: 1px solid var(--line); align-items: center; }
+  .m-nav .logo { display: none; }
+  .m-nav .sp { display: none; }
+  .m-nav .mb { width: auto; flex: none; padding: 0.55em 0.85em; font-size: 0.78em; letter-spacing: 0.12em; }
+  .m-body { padding: 1.1em; }
+  .opt { grid-template-columns: 1fr; gap: 0.45em; }
+  .opt .val { justify-content: flex-start; }
+  .keys { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .t-top { top: calc(max(12px, env(safe-area-inset-top)) + 96px); left: 50%; transform: translateX(-50%); }
+  body.is-touch .h-tl { top: calc(max(12px, env(safe-area-inset-top)) + 142px); }
+  body.is-touch .h-br { top: calc(max(12px, env(safe-area-inset-top)) + 142px); }
+  .t-stick { width: 112px; height: 112px; }
+  .t-knob { width: 46px; height: 46px; }
+  .t-act { width: 54px; height: 54px; font-size: 10px; }
+  .t-jump, .t-gas { width: 66px; height: 66px; font-size: 11px; }
+  .t-brake { width: 58px; height: 58px; }
+  .t-steer { width: 60px; height: 60px; font-size: 20px; }
+  body.is-touch .h-cb { bottom: 164px; }
+}
+@media (max-height: 460px) and (pointer: coarse) {
+  .t-stick { width: 108px; height: 108px; }
+  .t-knob { width: 44px; height: 44px; }
+  .t-act { width: 54px; height: 54px; font-size: 10px; }
+  .t-jump, .t-gas { width: 66px; height: 66px; }
+  .t-steer { width: 60px; height: 60px; }
+  body.is-touch .h-cb { bottom: 142px; }
+}
 @media (prefers-reduced-motion: reduce) { .menu.on, .h-mission.on, .envp.on, .m-sec.on { animation: none; } }

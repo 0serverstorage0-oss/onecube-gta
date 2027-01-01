@@ -155,8 +155,11 @@
     const I = G.Input;
     if (I) {
       const sp = (I.down('ShiftLeft') ? 60 : 14) * (I.down('ControlLeft') ? 0.25 : 1);
-      const fw = (I.down('KeyW') ? 1 : 0) - (I.down('KeyS') ? 1 : 0), rt = (I.down('KeyD') ? 1 : 0) - (I.down('KeyA') ? 1 : 0), up = (I.down('KeyE') ? 1 : 0) - (I.down('KeyQ') ? 1 : 0);
-      free.yaw -= I.mouseDX * 0.0022; free.pitch = M.clamp(free.pitch - I.mouseDY * 0.0022, -Math.PI / 2, Math.PI / 2);
+      const fw = (I.down('KeyW') ? 1 : 0) - (I.down('KeyS') ? 1 : 0) + (I.touchMode ? I.touch.moveY : 0);
+      const rt = (I.down('KeyD') ? 1 : 0) - (I.down('KeyA') ? 1 : 0) + (I.touchMode ? I.touch.moveX : 0);
+      const up = (I.down('KeyE') ? 1 : 0) - (I.down('KeyQ') ? 1 : 0) + (I.touchMode ? ((I.touch.ascend ? 1 : 0) - (I.touch.descend ? 1 : 0)) : 0);
+      free.yaw -= I.mouseDX * 0.0022 + I.touchDX * 0.0045;
+      free.pitch = M.clamp(free.pitch - I.mouseDY * 0.0022 - I.touchDY * 0.0045, -Math.PI / 2, Math.PI / 2);
       const cp = Math.cos(free.pitch);
       free.x += (Math.sin(free.yaw) * cp * fw - Math.cos(free.yaw) * rt) * sp * dt;
       free.z += (Math.cos(free.yaw) * cp * fw + Math.sin(free.yaw) * rt) * sp * dt;

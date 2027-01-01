@@ -40,6 +40,11 @@
     const tr = el('div', 'h-tr', root);
     $.money = el('div', 'h-money h-shadow', tr);
     $.env = el('div', 'h-env h-glass', tr, '<span class="clock"></span><span class="sep"></span><span class="chip tm"></span>' + key('T') + '<span class="sep"></span><span class="chip wx"></span>' + key('Y'));
+    $.env.addEventListener('click', () => {
+      if (G.state.mode !== 'play') return;
+      HUD.panel = !HUD.panel; $.envp.classList.toggle('on', HUD.panel); snd(HUD.panel ? 'ui_open' : 'ui_close');
+      if (HUD.panel) I.unlock(); else I.lock();
+    });
     $.clock = $.env.querySelector('.clock'); $.tm = $.env.querySelector('.tm'); $.wx = $.env.querySelector('.wx');
     $.alert = el('div', 'h-alert h-glass', tr, '<span>Alerta</span><span class="segs"><i class="seg"></i><i class="seg"></i><i class="seg"></i><i class="seg"></i></span>');
     $.segs = $.alert.querySelectorAll('.seg');
@@ -49,6 +54,7 @@
     const bl = el('div', 'h-bl', root);
     const mp = el('div', 'h-map', bl);
     $.mini = el('canvas', '', mp); $.mini.width = $.mini.height = 300;
+    mp.addEventListener('click', () => { if (G.state.mode === 'play') { snd('ui_open'); G.Main.setMode('map'); } });
     const side = el('div', 'h-side', bl);
     $.loc = el('div', 'h-loc h-shadow', side, '<div class="di"></div><div class="st"></div>');
     $.hp = el('div', 'h-bar hp', side, ico('heart') + '<div class="tr"><div class="fl"></div></div>');
@@ -66,11 +72,17 @@
     const cb = el('div', 'h-cb', root);
     $.toasts = el('div', 'h-toasts', cb);
     $.prompt = el('div', 'h-prompt h-glass', cb);
+    $.prompt.addEventListener('click', () => {
+      if (G.state.mode !== 'play' || !I.touchMode) return;
+      if (G.Player?.prompt) I.touchHit('enter');
+      else if (G.Missions?.prompt) I.touchHit('use');
+    });
     $.banner = el('div', 'h-banner', root, '<div class="big"></div><div class="sub"></div><div class="line"></div>');
     $.flash = el('div', 'h-flash', root);
     $.envp = el('div', 'envp h-glass', tr);
     envSelectors($.envp, true);
     buildMenus();
+    buildTouchUI();
     buildMap();
     G.on('toast', (m, k) => HUD.toast(m, k));
     G.on('mode', onMode);
@@ -226,12 +238,18 @@
       if (k.length === 1) el('h4', '', kg, k[0]);
       else el('div', '', kg, '<span>' + k[0] + '</span><span>' + k[1].split(' ').map(key).join('') + '</span>');
     }
-    el('p', 'note', sKeys, 'Con mando, usa el stick izquierdo para moverte, el derecho para mirar y los gatillos para acelerar y frenar. A salta o frena, X activa el Pulso OneCube, Y permite entrar o salir y LB sirve para correr o usar el turbo. En el Aero OneCube, RB asciende y B desciende. En tierra, B acepta encargos.');
+    el('p', 'note', sKeys, 'En celular o tablet, usa el joystick o los botones de dirección en pantalla y arrastra el dedo por la vista 3D para girar la cámara. Si conectas un teclado, la interfaz táctil se oculta automáticamente y vuelve al tocar la pantalla. Con mando, usa el stick izquierdo para moverte, el derecho para mirar y los gatillos para acelerar y frenar.');
     $.secs = bodyEl.querySelectorAll('.m-sec'); $.navs = nav.querySelectorAll('.mb');
     // mapa grande
     $.mapm = el('div', 'menu m-map', body);
     $.big = el('canvas', '', $.mapm);
-    el('div', 'bar', $.mapm, '<span><i style="background:#ffb43a"></i>Tú</span><span><i style="background:#ff4fd8"></i>Destino · clic para marcar, derecho para quitar</span><span><i style="background:#55e6ff"></i>Encargos</span><span><i style="background:#ffe08a"></i>Fragmentos</span><span>Rueda · zoom</span><span>' + key('M') + ' cerrar</span>');
+    el('div', 'bar', $.mapm, '<span><i style="background:#ffb43a"></i>Tú</span><span><i style="background:#ff4fd8"></i>Destino · toca o haz clic para marcar</span><span><i style="background:#55e6ff"></i>Encargos</span><span><i style="background:#ffe08a"></i>Fragmentos</span><span>Rueda · zoom</span><span>' + key('M') + ' cerrar</span><button class="t-map-btn" data-map="clear">Quitar destino</button><button class="t-map-btn pri" data-map="close">Cerrar</button>');
+    $.mapm.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-map]'); if (!b) return;
+      snd('ui_click');
+      if (b.dataset.map === 'clear') HUD.setWaypoint(null);
+      else if (b.dataset.map === 'close') { G.Main.setMode('play'); I.lock(); }
+    });
     $.big.addEventListener('wheel', e => {
       e.preventDefault();
       const r = $.big.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
@@ -243,14 +261,45 @@
       drawBig();
     }, { passive: false });
     $.big.addEventListener('mousedown', (e) => {
+      if (I.touchMode) return;
       const r = $.big.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
       const x = BIG.x0 + u * (BIG.x1 - BIG.x0), z = BIG.z0 + v * (BIG.z1 - BIG.z0);
       if (e.button === 2) HUD.setWaypoint(null); else HUD.setWaypoint(x, z);
       snd('ui_click');
     });
+    $.big.addEventListener('touchstart', (e) => {
+      if (!e.touches.length) return;
+      e.preventDefault();
+      const t = e.touches[0], r = $.big.getBoundingClientRect();
+      const u = (t.clientX - r.left) / r.width, v = (t.clientY - r.top) / r.height;
+      const x = BIG.x0 + u * (BIG.x1 - BIG.x0), z = BIG.z0 + v * (BIG.z1 - BIG.z0);
+      HUD.setWaypoint(x, z);
+      snd('ui_click');
+    }, { passive: false });
     $.big.addEventListener('contextmenu', (e) => e.preventDefault());
     // modo foto
-    $.photo = el('div', 'menu m-photo', body, '<div class="bar h-glass"><span>' + key('W') + key('A') + key('S') + key('D') + ' mover</span><span>' + key('Q') + key('E') + ' bajar / subir</span><span>Rueda: zoom</span><span>' + key('T') + ' hora</span><span>' + key('Y') + ' clima</span><span>' + key('H') + ' ocultar</span><span>' + key('Enter') + ' guardar foto</span><span>' + key('O') + ' salir</span></div>');
+    $.photo = el('div', 'menu m-photo', body,
+      '<div class="bar h-glass"><span>' + key('W') + key('A') + key('S') + key('D') + ' mover</span><span>' + key('Q') + key('E') + ' bajar / subir</span><span>Rueda: zoom</span><span>' + key('T') + ' hora</span><span>' + key('Y') + ' clima</span><span>' + key('H') + ' ocultar</span><span>' + key('Enter') + ' guardar foto</span><span>' + key('O') + ' salir</span></div>' +
+      '<div class="t-photo-ui"><div class="t-photo-pad"><button class="t-btn" data-ph="up">▲</button><div class="t-photo-mid"><button class="t-btn" data-ph="left">◀</button><button class="t-btn" data-ph="fwd">↑</button><button class="t-btn" data-ph="right">▶</button></div><div class="t-photo-mid"><button class="t-btn" data-ph="down">▼</button><button class="t-btn" data-ph="back">↓</button></div></div>' +
+      '<div class="t-photo-acts"><button class="t-btn pri" data-ph="save">Guardar foto</button><button class="t-btn" data-ph="exit">Salir</button></div></div>');
+    const photoHold = { fwd: 0, back: 0, left: 0, right: 0, up: 0, down: 0 };
+    const syncPhotoHold = () => {
+      I.touch.moveY = photoHold.fwd - photoHold.back;
+      I.touch.moveX = photoHold.right - photoHold.left;
+      I.touch.ascend = !!photoHold.up;
+      I.touch.descend = !!photoHold.down;
+    };
+    $.photo.querySelectorAll('[data-ph]').forEach((b) => {
+      const ph = b.dataset.ph;
+      if (ph === 'save' || ph === 'exit') {
+        b.addEventListener('click', (e) => { e.stopPropagation(); if (ph === 'save') savePhoto(); else exitPhoto(); });
+        return;
+      }
+      const setHold = (on, e) => { e.preventDefault(); e.stopPropagation(); photoHold[ph] = on ? 1 : 0; b.classList.toggle('act', on); syncPhotoHold(); };
+      b.addEventListener('touchstart', (e) => setHold(true, e), { passive: false });
+      b.addEventListener('touchend', (e) => setHold(false, e), { passive: false });
+      b.addEventListener('touchcancel', (e) => setHold(false, e), { passive: false });
+    });
     $.shutter = el('div', 'shutter', body);
     // acciones
     const act = (e) => {
@@ -267,6 +316,146 @@
       else if (a === 'title') { cardFromTitle = false; $.pause.classList.remove('on'); G.Main.setMode('title'); }
     };
     $.title.addEventListener('click', act); $.pause.addEventListener('click', act);
+  }
+  function buildTouchUI() {
+    const tui = $.touch = el('div', 'touch-ui', root);
+    // Barra superior de accesos rápidos
+    const top = el('div', 't-top', tui);
+    const addTap = (parent, cls, label, action, holdFn) => {
+      const b = el('button', 't-btn ' + cls, parent, label);
+      b.type = 'button';
+      if (holdFn) {
+        let tid = null;
+        b.addEventListener('touchstart', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          if (tid === null && e.changedTouches.length) {
+            tid = e.changedTouches[0].identifier;
+            b.classList.add('act');
+            holdFn(true);
+            if (action) I.touchHit(action);
+          }
+        }, { passive: false });
+        const end = (e) => {
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === tid) {
+              e.preventDefault(); e.stopPropagation();
+              tid = null; b.classList.remove('act'); holdFn(false); break;
+            }
+          }
+        };
+        b.addEventListener('touchend', end, { passive: false });
+        b.addEventListener('touchcancel', end, { passive: false });
+      } else {
+        b.addEventListener('touchstart', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          b.classList.add('act');
+          I.touchHit(action);
+        }, { passive: false });
+        const up = (e) => { e.preventDefault(); e.stopPropagation(); b.classList.remove('act'); };
+        b.addEventListener('touchend', up, { passive: false });
+        b.addEventListener('touchcancel', up, { passive: false });
+      }
+      return b;
+    };
+
+    addTap(top, 't-mini', 'Pausa', 'pause');
+    addTap(top, 't-mini', 'Mapa', 'map');
+    addTap(top, 't-mini', 'Cám', 'cam');
+    addTap(top, 't-mini', 'Clima', 'panel');
+    addTap(top, 't-mini', 'Foto', 'photo');
+
+    // Zona izquierda: joystick virtual (a pie) y flechas de dirección (vehículo)
+    const left = el('div', 't-left', tui);
+    const stick = el('div', 't-stick', left, '<div class="t-ring"></div><div class="t-knob"></div>');
+    const knob = stick.querySelector('.t-knob');
+    let stickId = null;
+    const resetStick = () => {
+      stickId = null;
+      knob.style.transform = '';
+      stick.classList.remove('act');
+      I.touch.moveX = 0; I.touch.moveY = 0;
+    };
+    const updateStick = (t) => {
+      const r = stick.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const maxR = r.width * 0.38;
+      let dx = t.clientX - cx, dy = t.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = dx / dist * maxR; dy = dy / dist * maxR; }
+      knob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+      const nx = dx / maxR, ny = -dy / maxR;
+      const mag = Math.hypot(nx, ny);
+      if (mag < 0.12) { I.touch.moveX = 0; I.touch.moveY = 0; }
+      else { I.touch.moveX = nx; I.touch.moveY = ny; }
+    };
+    stick.addEventListener('touchstart', (e) => {
+      if (stickId !== null || !e.changedTouches.length) return;
+      e.preventDefault(); e.stopPropagation();
+      const t = e.changedTouches[0];
+      stickId = t.identifier;
+      stick.classList.add('act');
+      updateStick(t);
+    }, { passive: false });
+    stick.addEventListener('touchmove', (e) => {
+      if (stickId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === stickId) {
+          e.preventDefault(); e.stopPropagation();
+          updateStick(e.changedTouches[i]); break;
+        }
+      }
+    }, { passive: false });
+    const endStick = (e) => {
+      if (stickId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === stickId) {
+          e.preventDefault(); e.stopPropagation();
+          resetStick(); break;
+        }
+      }
+    };
+    stick.addEventListener('touchend', endStick, { passive: false });
+    stick.addEventListener('touchcancel', endStick, { passive: false });
+
+    const steerPad = el('div', 't-steer-pad', left);
+    let steerL = false, steerR = false;
+    const syncSteer = () => { I.touch.steer = (steerR ? 1 : 0) - (steerL ? 1 : 0); };
+    addTap(steerPad, 't-steer', '◀', null, (on) => { steerL = on; syncSteer(); });
+    addTap(steerPad, 't-steer', '▶', null, (on) => { steerR = on; syncSteer(); });
+
+    // Zona derecha: acciones a pie y conducción/vuelo
+    const right = el('div', 't-right', tui);
+    const ctxRow = el('div', 't-ctx', right);
+    $.tUse = addTap(ctxRow, 't-pill t-use', 'Encargo', 'use');
+    $.tEnter = addTap(ctxRow, 't-pill t-enter', 'Subir / Bajar', 'enter');
+
+    const footPad = el('div', 't-foot-pad', right);
+    addTap(footPad, 't-act t-pulse', 'Pulso', 'pulse');
+    addTap(footPad, 't-act t-run', 'Correr', 'sprint', (on) => { I.touch.run = on; });
+    addTap(footPad, 't-act pri t-jump', 'Saltar', 'jump', (on) => { I.touch.jumpHeld = on; });
+
+    const carPad = el('div', 't-car-pad', right);
+    const carUtil = el('div', 't-car-util', carPad);
+    addTap(carUtil, 't-sm', 'Radio', 'radio');
+    addTap(carUtil, 't-sm', 'Luces', 'lights');
+    addTap(carUtil, 't-sm', 'Claxon', null, (on) => { I.touch.horn = on; });
+    addTap(carUtil, 't-sm', 'Pulso', 'pulse');
+    const aeroRow = el('div', 't-aero-row', carPad);
+    addTap(aeroRow, 't-sm t-aero', '▲ Subir', null, (on) => { I.touch.ascend = on; });
+    addTap(aeroRow, 't-sm t-aero', '▼ Bajar', null, (on) => { I.touch.descend = on; });
+    const pedals = el('div', 't-pedals', carPad);
+    addTap(pedals, 't-act t-hb', 'Freno<br>mano', null, (on) => { I.touch.handbrake = on; });
+    addTap(pedals, 't-act t-brake', 'Freno', null, (on) => { I.touch.brake = on ? 1 : 0; });
+    addTap(pedals, 't-act t-turbo', 'Turbo', null, (on) => { I.touch.run = on; });
+    addTap(pedals, 't-act pri t-gas', 'Acelerar', null, (on) => { I.touch.throttle = on ? 1 : 0; });
+
+    const clearVisualTouch = () => {
+      resetStick();
+      steerL = steerR = false;
+      tui.querySelectorAll('.act').forEach((b) => b.classList.remove('act'));
+    };
+    G.on('inputMode', (m) => { if (m !== 'touch') clearVisualTouch(); });
+    G.on('mode', (m) => { if (m !== 'play') clearVisualTouch(); });
   }
   function applySetting(id, live) {
     if (!live) G.saveSettings();
@@ -314,9 +503,14 @@
   function welcome() {
     if (welcomed) return; welcomed = true;
     HUD.banner('One<b>Cube</b>', 'La ciudad que nunca se apaga');
-    setTimeout(() => HUD.toast('Pulsa ' + key('Tab') + ' para elegir la hora del día y el clima'), 4200);
-    setTimeout(() => HUD.toast('Recoge Fragmentos de Sol y libera el Pulso OneCube con ' + key(G.Player.vehicle?.def.canFly ? 'Z' : 'Q'), 'helio'), 8600);
-    setTimeout(() => HUD.toast('Para esprintar, pulsa dos veces ' + key('Mayús') + ' y mantén la segunda pulsación'), 13000);
+    if (I.touchMode) {
+      setTimeout(() => HUD.toast('Usa el joystick izquierdo, arrastra para mirar y pulsa los botones táctiles'), 4200);
+      setTimeout(() => HUD.toast('Si conectas un teclado, la interfaz móvil se ocultará automáticamente', 'helio'), 8600);
+    } else {
+      setTimeout(() => HUD.toast('Pulsa ' + key('Tab') + ' para elegir la hora del día y el clima'), 4200);
+      setTimeout(() => HUD.toast('Recoge Fragmentos de Sol y libera el Pulso OneCube con ' + key(G.Player.vehicle?.def.canFly ? 'Z' : 'Q'), 'helio'), 8600);
+      setTimeout(() => HUD.toast('Para esprintar, pulsa dos veces ' + key('Mayús') + ' y mantén la segunda pulsación'), 13000);
+    }
   }
   HUD.showTitle = function () { G.state.mode = 'title'; G.emit('mode', 'title'); };
 
@@ -576,6 +770,10 @@
     if (Po) { set('alF', lv > 0 && Po.seen, (v) => $.alert.classList.toggle('flash', v)); set('alC', lv > 0 && !Po.seen, (v) => $.alert.classList.toggle('cool', v)); }
     const inCar = P.state === 'car' && P.vehicle;
     set('pulseKey', inCar && P.vehicle.def.canFly ? 'Z' : 'Q', k => { $.he.querySelector('.h-k').textContent = k; });
+    set('inCarBody', !!inCar, (v) => document.body.classList.toggle('is-car', v));
+    set('isAeroBody', !!(inCar && P.vehicle.def.canFly), (v) => document.body.classList.toggle('is-aero', v));
+    set('tEnterNear', !!P.near, (v) => { if ($.tEnter) $.tEnter.classList.toggle('near', v); });
+    set('tUseNear', !!(Ms && Ms.prompt), (v) => { if ($.tUse) $.tUse.classList.toggle('show', v); });
     set('veh', !!inCar, (v) => $.veh.classList.toggle('on', v));
     if (inCar) {
       set('sp', Math.round(Math.abs(P.vehicle.speed) * 3.6), (v) => { $.veh.querySelector('.sp span').textContent = v; });
